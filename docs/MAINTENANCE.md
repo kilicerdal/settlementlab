@@ -54,3 +54,9 @@ Official PyPI release metadata also excludes Python 3.9 for mypy 1.20.2 and cove
 ## Runner decision
 
 The Ubuntu 22.04 assurance runner is retained for this pass with the existing Python 3.9/3.13 matrix. Changing the runner is a separate compatibility change: compare installed-package, Chromium, coverage and independent-service results on the proposed image before switching. A newer runner label by itself is not additional correctness evidence.
+
+## November 29, 2026 tested toolchain candidates
+
+The compatible Python 3.9-floor candidates are mypy 1.19.1 and coverage 7.10.7. Local Python 3.13 verification passed strict mypy (17 files), 228 pytest tests with 2121 subtests, the 232-case assurance suite, Ruff checks and an 87% coverage report. Hosted CI verifies both Python 3.9 and 3.13 before acceptance. These counts describe this candidate verification, not a new historical release capture.
+
+The test extra now permits pytest >=8,<10. Python 3.9 resolves a compatible pytest 8 release; Python 3.13 can use pytest 9. Both environments now install the test extra and actually execute pytest in CI. The application remains Python >=3.9 with a standard-library runtime. Existing exclusions for mypy >=1.20 and coverage >=7.11 remain. Checkout is reviewed at v7; the runner image stays Ubuntu 22.04.

@@ -1,4 +1,4 @@
 # Pinned development-only tools; application runtime remains standard-library-only.
-ruff==0.17.5
+ruff==0.17.6
 mypy==1.19.1
 coverage==7.10.7

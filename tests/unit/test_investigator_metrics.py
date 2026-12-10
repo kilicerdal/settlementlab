@@ -148,3 +148,32 @@ class InvestigatorMeasurementControls(unittest.TestCase):
             with self.assertRaises(SystemExit), patch("sys.stderr"):
                 main(["--output", directory])
             self.assertEqual(path.read_bytes(), saved)
+
+    def test_failed_final_write_preserves_the_last_complete_checkpoint(self):
+        real_write = Path.write_text
+        finalizing = False
+
+        def run(model, repeats, on_progress):
+            nonlocal finalizing
+            result = sample(model, grounded, repeats=1, on_progress=on_progress)
+            finalizing = True
+            return result
+
+        def interrupted_write(path, text, *args, **kwargs):
+            if finalizing:
+                real_write(path, '{"partial":', *args, **kwargs)
+                raise OSError("Injected disk failure during final publication")
+            return real_write(path, text, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory:
+            with (
+                patch("settlementlab.assurance.investigator_evaluation.sample", side_effect=run),
+                patch.object(Path, "write_text", interrupted_write),
+                patch("builtins.print"),
+                self.assertRaisesRegex(OSError, "Injected disk failure"),
+            ):
+                main(["--live-model", "injected", "--output", directory])
+            saved = json.loads((Path(directory) / "results.json").read_text())
+            self.assertEqual(saved["live"]["run_status"], "completed")
+            self.assertEqual(saved["live"]["recorded"], 6)
+            self.assertEqual(saved["live"]["quality_status"], "passed")

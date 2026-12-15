@@ -194,6 +194,17 @@ def sample(model, transport=send_request, repeats=2, on_progress=None):
     return final
 
 
+def write_report(output, report):
+    """Replace the published report only after its complete JSON is written.
+
+    Checkpoints and final publication share this path so a failed final write
+    cannot truncate the last complete checkpoint. This is not an fsync guarantee.
+    """
+    temporary = output / "results.json.tmp"
+    temporary.write_text(json.dumps(report, indent=2) + "\n")
+    temporary.replace(output / "results.json")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="artifacts/v43-ai")
@@ -213,9 +224,7 @@ def main(argv=None):
 
     def checkpoint(live):
         report["live"] = live
-        temporary = output / "results.json.tmp"
-        temporary.write_text(json.dumps(report, indent=2) + "\n")
-        temporary.replace(output / "results.json")
+        write_report(output, report)
         print(
             "Local AI: "
             + str(live["attempted"])
@@ -235,7 +244,7 @@ def main(argv=None):
             reason="No local model sampling requested; offline fixtures are not model outputs",
         )
     )
-    (output / "results.json").write_text(json.dumps(report, indent=2) + "\n")
+    write_report(output, report)
     print(json.dumps(report, indent=2))
     if args.live_model and report["live"]["run_status"] == "interrupted":
         return 130

@@ -1,4 +1,4 @@
-# Framework extension guide — V3.0
+# Framework extension guide
 
 ## Run and inspect
 
@@ -26,7 +26,7 @@ Settings accepts database, port, model, reports, business_date, calendar_id and 
 
 Architecture controls prohibit SQL/cursor operations and infrastructure/adapter imports in core/application. Fixture tests verify temporary database removal, independent sessions and server teardown. Report controls verify failure preservation and HTML escaping. Negative acceptance tests deliberately assert a wrong state and verify that the scenario fails rather than reporting success.
 
-Runtime remains standard-library-only. Production identity, participant isolation, scale, durable workers and official market calendar integration remain separate work. Layer separation does not establish production readiness.
+Runtime remains standard-library-only. Production identity, participant isolation, scale and official market calendar integration remain separate work. Durable workers and reviewed position-event recovery are implemented. Layer separation does not establish production readiness.
 
 ## Reproducible business time
 
@@ -34,6 +34,6 @@ LocalEnvironment defaults to simulated 2026-11-09 for the catalog inputs. Scenar
 
 ## Generic targets and portable demonstration
 
-For a non-financial target use the generic `http` action, explicit target profile and response references described in [REUSE.md](REUSE.md). Its fixture does not start the financial application. GET/POST are the supported transport surface; there is no arbitrary auth/protocol plugin system.
+For a non-financial target use the generic `http` action, explicit target profile and response references described in [REUSE.md](REUSE.md). Its fixture does not start the financial application. Current source supports GET/POST/PUT/PATCH/DELETE, environment-based bearer/API-key authentication, declarative assertions and bounded GET polling. See [current source upgrades](FRAMEWORK_UPGRADES.md). Arbitrary executable plugins and OAuth token acquisition are outside this contract.
 
 `python -m scripts.showcase` executes both applications from a checkout, creates portable evidence and checks the deliberately negative result. `--verify` rechecks artifacts without starting services. See [SHOWCASE.md](SHOWCASE.md) for exact scope and manifest limits. This source tool is not included as an installed framework command.

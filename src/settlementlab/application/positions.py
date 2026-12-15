@@ -1,8 +1,11 @@
 """At-least-once delivery of financial positions, including approved compensation."""
 
+import re
 import time
 
-from ..core.durable import LeaseLost, bounded_seconds, identifier
+from ..core.durable import LeaseLost, bounded_integer, bounded_seconds, fingerprint, identifier
+from ..core.identity import require
+from ..core.validation import DomainError
 
 
 class PositionObserver:
@@ -33,6 +36,46 @@ class PositionObserver:
             with self.store.transaction() as repo:
                 status = repo.position_fail(event, self.now(), error)
             return dict(event_id=event["event_id"], status=status)
+
+    def review(self, event_id, principal):
+        require(principal, "checker")
+        identifier(event_id)
+        with self.store.read_transaction() as repo:
+            return repo.position_review(event_id)
+
+    def redrive(self, event_id, expected_attempts, payload_sha256, key, reason, principal):
+        require(principal, "checker")
+        identifier(event_id)
+        identifier(key)
+        bounded_integer(expected_attempts, 0, 64, "Expected attempts")
+        if (
+            not isinstance(reason, str)
+            or not 8 <= len(reason.strip()) <= 500
+            or any(ord(c) < 32 for c in reason)
+        ):
+            raise DomainError("A review reason of 8–500 characters is required")
+        if not isinstance(payload_sha256, str) or not re.fullmatch("[0-9a-f]{64}", payload_sha256):
+            raise DomainError("Review requires the exact payload SHA-256")
+        digest = fingerprint(
+            dict(
+                event_id=event_id,
+                attempts=expected_attempts,
+                payload_sha256=payload_sha256,
+                reason=reason,
+                actor=principal.id,
+            )
+        )
+        with self.store.transaction() as repo:
+            return repo.position_redrive(
+                event_id,
+                expected_attempts,
+                payload_sha256,
+                key,
+                digest,
+                principal.id,
+                reason,
+                self.now(),
+            )
 
     def snapshot(self, trade_id):
         identifier(trade_id)

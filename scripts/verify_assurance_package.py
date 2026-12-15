@@ -7,7 +7,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from uuid import uuid4
 
+from examples.async_service.server import handler as workflow_handler
 from examples.collateral_service.server import Inventory, handler
 from settlementlab.assurance.fixtures import HTTPEnvironment
 
@@ -81,6 +83,42 @@ def main(argv=None):
                 ]
                 assert dict(kind="http_status", expected=200, actual=201) in failures
             outcomes[name] = report["status"]
+        # Run the expanded contract through the separately installed wheel.
+        # This reference service has no financial-framework imports.
+        token = uuid4().hex
+        env["SL_DEMO_API_KEY"] = token
+        with HTTPEnvironment(workflow_handler(token)) as server:
+            result = subprocess.run(
+                [
+                    str(python),
+                    "-m",
+                    "settlementlab_assurance.external_runner",
+                    "--scenario-dir",
+                    str(ROOT / "examples/scenario_packs/async_workflow"),
+                    "--target",
+                    "owned-api",
+                    "--base-url",
+                    server.base_url,
+                    "--auth-bearer-env",
+                    "SL_DEMO_API_KEY",
+                    "--report-dir",
+                    str(output / "authenticated-workflow"),
+                ],
+                cwd=root,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        assert result.returncode == 0, result.stdout + result.stderr
+        workflow = json.loads((output / "authenticated-workflow/results.json").read_text())
+        assert workflow["status"] == "passed"
+        steps = workflow["cases"][0]["steps"]
+        assert steps[2]["request"]["poll_attempts"] == 3
+        assert steps[3]["request"]["status"] == 204
+        for artifact in (output / "authenticated-workflow").iterdir():
+            assert token not in artifact.read_text()
+        outcomes["authenticated-async-workflow"] = workflow["status"]
     report = dict(
         status="passed",
         reference_application_installed=False,

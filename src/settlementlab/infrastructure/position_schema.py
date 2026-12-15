@@ -59,3 +59,15 @@ def initialize_positions(db):
             "SELECT t.id FROM trades t JOIN settlements s ON s.trade_id=t.id WHERE t.settlement_model='shared-ledger'"
         ).fetchall():
             repository.position_emit(row["id"], "PositionBaseline", None)
+
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(position_outbox)")}
+    if "retry_limit" not in columns:
+        db.execute(
+            "ALTER TABLE position_outbox ADD COLUMN retry_limit INTEGER NOT NULL DEFAULT 8 CHECK(retry_limit BETWEEN 8 AND 64)"
+        )
+    db.execute("""CREATE TABLE IF NOT EXISTS position_redrives(
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,event_id TEXT NOT NULL REFERENCES position_outbox(event_id),
+        request_key TEXT NOT NULL,fingerprint TEXT NOT NULL,actor TEXT NOT NULL,reason TEXT NOT NULL,
+        attempts_before INTEGER NOT NULL,error_before TEXT,payload_sha256 TEXT NOT NULL,
+        created_at REAL NOT NULL,retry_limit INTEGER NOT NULL,result TEXT NOT NULL,
+        UNIQUE(event_id,request_key))""")

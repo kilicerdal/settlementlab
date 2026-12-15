@@ -4,11 +4,17 @@
 
 **Financial workflows. Reusable assurance. Inspectable evidence.**
 
-SettlementLab is a Python financial systems assurance framework with two runnable reference applications: a post-trade operations workbench and an independent collateral reservation API. Follow a synthetic obligation through matching, independent approval, partial settlement, recovery and reconciliation. Then install the assurance engine separately and use it to detect a deliberately broken reservation replay.
+SettlementLab is a Python financial systems assurance framework with a post-trade operations workbench and independent reference APIs for collateral reservations and synthetic asynchronous workflows. Follow a synthetic obligation through matching, independent approval, partial settlement, recovery and reconciliation. Then install the assurance engine separately and use it to detect a deliberately broken reservation replay.
 
 **V4.4.2 is the current release.** Standard-library runtime, no required API key or paid service, and optional local AI. Built by Erdal Kilic.
 
 [Download V4.4.2](https://github.com/kilicerdal/settlementlab/releases/tag/v4.4.2) · [V4.4.2 patch guide](docs/V4_4_2.md) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [V4.4 consistency and verification guide](docs/V4_4.md) · [Architecture](docs/ARCHITECTURE.md)
+
+## Current source upgrades — 4.5.0.dev0
+
+Main adds authenticated PUT/PATCH/DELETE contracts, richer assertions and bounded GET polling, with an independent asynchronous workflow example. Blocked financial-position events now have checker-reviewed recovery and retained audit evidence. CI retains its correctness gates while avoiding duplicate PR runs and moving full video recording to release/manual runs. [Upgrade guide and runnable examples](docs/FRAMEWORK_UPGRADES.md).
+
+**Source database schema is now 9.** Back up an existing database before opening it with main; V4.4.2 cannot reopen an upgraded database. Published V4.4.2 wheels and their historical measurements remain unchanged.
 
 ## Watch the incident walkthrough
 
@@ -162,7 +168,7 @@ Financial calculations use exact cents and bounded integer balances. Calendars u
 
 One SQLite database serializes writers. Workload results are bounded local measurements, not scaling guarantees. Journal, revision and statement evidence is retained transactionally, not made tamper-proof. Imported statements are user supplied, not authenticated counterparty feeds. Posted terms cannot be amended. [Controlled compensation](docs/V4_3.md) provides separately authorized full-batch reversals.
 
-Schema 8 upgrades are additive and transactional. Back up and verify restoration before upgrading. V4.3 refuses the newer schema; rollback requires the pre-upgrade backup. Legacy allocation-only and trade-scoped contracts remain supported. [Upgrade and recovery guidance](docs/runbooks/RELEASE_COMPATIBILITY.md).
+Current-source schema 9 upgrades are additive and transactional. Back up and verify restoration before upgrading. V4.4.2 and earlier refuse the newer schema; rollback requires the pre-upgrade backup. Legacy allocation-only and trade-scoped contracts remain supported. [Upgrade and recovery guidance](docs/runbooks/RELEASE_COMPATIBILITY.md).
 
 ## Earlier releases and walkthroughs
 

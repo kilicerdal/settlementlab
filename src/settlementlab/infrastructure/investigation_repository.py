@@ -191,6 +191,9 @@ class InvestigationRepository:
             batches=batches,
             reversals=self.reversal_requests(trade_id),
             statements=statements,
+            position_redrives=rows(
+                "SELECT r.* FROM position_redrives r JOIN position_outbox e ON e.event_id=r.event_id WHERE e.trade_id=? ORDER BY r.seq"
+            ),
             position_events=rows("SELECT * FROM position_outbox WHERE trade_id=? ORDER BY seq"),
             position_projection=rows("SELECT * FROM position_projection WHERE trade_id=?"),
             cases=cases,

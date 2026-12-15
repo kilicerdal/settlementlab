@@ -152,6 +152,15 @@ def timeline(trade, records):
             r,
             "journal:" + r["journal_id"] if r["journal_id"] else root,
         )
+    for r in records.get("position_redrives", []):
+        add(
+            "position-redrive:" + str(r["seq"]),
+            "position",
+            r["created_at"],
+            "Reviewed position-event redrive",
+            r,
+            "position:" + r["event_id"],
+        )
     for r in records["position_projection"]:
         add(
             "position:" + r["event_id"] + ":observed",

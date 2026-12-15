@@ -66,20 +66,36 @@ assert evaluation["accepted_rate"] == 5/6
 assert evaluation["quality_status"] == "failed"
 assert evaluation["cases"][1]["presentation_status"] == "rendered"
 with LocalEnvironment() as env:
+    from settlementlab.assurance.durable_data import CHECKER, approved_trade
+    trade = approved_trade(env.app.service)
+    env.app.service.command(trade["id"], "settle-partial", dict(version=trade["version"], quantity=20, request_key="installed-recovery"), principal=CHECKER)
+    def interrupt(phase):
+        if phase == "before-projection-commit":
+            raise RuntimeError("Injected installed observer failure")
+    for _ in range(8):
+        blocked = env.app.positions.deliver_one("installed-failing-observer", fault=interrupt)
+    assert blocked["status"] == "BLOCKED"
+    event = blocked["event_id"]
+    review = env.app.positions.review(event, CHECKER)
+    before = env.app.service.snapshot()
+    env.app.positions.redrive(event, review["event"]["attempts"], review["payload_sha256"], "installed-review", "Reviewed installed observer failure", CHECKER)
+    assert env.app.positions.deliver_one("installed-recovery-observer")["status"] == "DELIVERED"
+    assert env.app.service.snapshot() == before
+    assert len(env.app.positions.review(event, CHECKER)["redrives"]) == 1
     with urlopen(env.base_url+"/investigation", timeout=5) as response:
         assert response.status == 200
     with urlopen(env.base_url+"/api/health", timeout=5) as response:
         assert response.status == 200
-print(json.dumps(dict(status="passed",python=platform.python_version(),sqlite=sqlite3.sqlite_version,version=__version__,cold_read=True,physical_write_rejected=True,http_startup=True,canonical_ai_presentation=True,failed_ai_attempt_in_denominator=True,live_model_calls=0)))
+print(json.dumps(dict(status="passed",python=platform.python_version(),sqlite=sqlite3.sqlite_version,version=__version__,cold_read=True,physical_write_rejected=True,http_startup=True,canonical_ai_presentation=True,failed_ai_attempt_in_denominator=True,reviewed_position_recovery=True,live_model_calls=0)))
 """
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", required=True, type=Path)
-    parser.add_argument("--expected-version", default="4.4.2")
+    parser.add_argument("--expected-version", default="4.5.0.dev0")
     parser.add_argument("--python", default=sys.executable)
-    parser.add_argument("--output", default="artifacts/v442/workbench-package", type=Path)
+    parser.add_argument("--output", default="artifacts/workbench-package", type=Path)
     args = parser.parse_args(argv)
     wheel = args.wheel.resolve()
     output = args.output.resolve()

@@ -1,5 +1,18 @@
 name: Settlement assurance
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      record_walkthrough:
+        description: 'Record the full captioned showcase video'
+        type: boolean
+        default: false
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -62,7 +75,9 @@ jobs:
       - run: PYTHONPATH=src python tests/browser/investigation_smoke.py
       - run: PYTHONPATH=src python tests/browser/consistency_smoke.py
       - run: python -m scripts.rehearse_fresh_checkout --output artifacts/fresh-checkout
-      - run: PYTHONPATH=src python -m scripts.record_v44 --output artifacts/v44-walkthrough
+      - name: Record full walkthrough for releases or explicit request
+        if: ${{ startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.record_walkthrough) }}
+        run: PYTHONPATH=src python -m scripts.record_v44 --output artifacts/v44-walkthrough
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -176,7 +191,7 @@ jobs:
       - run: python -m scripts.v42_compatibility
       - run: python -m scripts.v42_workload --trades 1000
       - run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
-      - run: python -m scripts.verify_workbench_package --wheel dist/settlementlab-4.4.2-py3-none-any.whl
+      - run: python -m scripts.verify_workbench_package --wheel dist/settlementlab-4.5.0.dev0-py3-none-any.whl
       - run: python -m scripts.build_assurance
       - run: python -m scripts.verify_assurance_package
       - uses: actions/upload-artifact@v7
@@ -185,7 +200,7 @@ jobs:
           name: v42-lifecycle-and-framework-evidence
           path: |
             artifacts/v42/
-            artifacts/v442/
+            artifacts/workbench-package/
             dist/settlementlab-*.whl
             dist/settlementlab_assurance-*.whl
 
@@ -232,6 +247,7 @@ jobs:
       - run: python -m scripts.investigation_benchmark --statements 1000 --output artifacts/v44-investigation
       - run: settlementlab-evaluate-investigator --output artifacts/v44-ai
       - run: python -m scripts.v42_compatibility --source-release v4.3.0 --output artifacts/v44-compatibility
+      - run: python -m scripts.v42_compatibility --source-release v4.4.2 --output artifacts/schema9-compatibility
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -241,3 +257,4 @@ jobs:
             artifacts/v44-investigation/
             artifacts/v44-ai/
             artifacts/v44-compatibility/
+            artifacts/schema9-compatibility/

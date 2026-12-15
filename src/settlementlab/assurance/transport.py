@@ -1,14 +1,19 @@
 """Target-independent JSON transport with bounded, metadata-only diagnostics."""
 
 import json
+import re
 import socket
 import time
 from http.client import IncompleteRead
 from http.cookiejar import CookieJar
 from typing import Any, Optional
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import quote, quote_plus, urlsplit
 from urllib.request import HTTPCookieProcessor, HTTPRedirectHandler, Request, build_opener
+
+
+def reject_constant(value: str) -> None:
+    raise ValueError("Non-finite JSON response")
 
 
 class APIError(Exception):
@@ -51,7 +56,9 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class JsonClient:
-    def __init__(self, base_url: str, timeout: float = 10) -> None:
+    def __init__(
+        self, base_url: str, timeout: float = 10, auth_headers: Optional[dict[str, str]] = None
+    ) -> None:
         self.base_url = validate_base_url(base_url)
         if (
             isinstance(timeout, bool)
@@ -59,10 +66,77 @@ class JsonClient:
             or not 0 < timeout <= 60
         ):
             raise ValueError("Timeout must be greater than zero and at most 60 seconds")
+        self.auth_headers = dict(auth_headers or {})
+        reserved = {
+            "host",
+            "content-type",
+            "content-length",
+            "transfer-encoding",
+            "connection",
+            "cookie",
+            "idempotency-key",
+            "proxy-authorization",
+        }
+        for name, value in self.auth_headers.items():
+            if (
+                not isinstance(name, str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,63}", name)
+                or name.lower() in reserved
+            ):
+                raise ValueError("Invalid or reserved authentication header name")
+            if (
+                not isinstance(value, str)
+                or not value
+                or len(value) > 4096
+                or any(not 32 <= ord(c) <= 126 for c in value)
+            ):
+                raise ValueError("Invalid authentication header value")
+        if (
+            self.auth_headers
+            and urlsplit(self.base_url).scheme != "https"
+            and urlsplit(self.base_url).hostname not in ("localhost", "127.0.0.1", "::1")
+        ):
+            raise ValueError("Authenticated non-loopback targets require HTTPS")
+        self._secrets = {
+            variant
+            for value in self.auth_headers.values()
+            for secret in (value, value.removeprefix("Bearer "))
+            for variant in (secret, quote(secret, safe=""), quote_plus(secret))
+            if secret
+        }
         self.timeout = timeout
         self.cookies = CookieJar()
         self.opener = build_opener(HTTPCookieProcessor(self.cookies), NoRedirect())
         self.last_exchange: Optional[dict[str, Any]] = None
+
+    def redact(self, value: Any) -> Any:
+        """Sanitize response-derived diagnostics, including reflected JSON keys."""
+        if isinstance(value, str):
+            for secret in sorted(self._secrets, key=len, reverse=True):
+                value = value.replace(secret, "[REDACTED]")
+            return value
+        if isinstance(value, list):
+            return [self.redact(item) for item in value]
+        if isinstance(value, dict):
+            sensitive = {
+                "authorization",
+                "token",
+                "access_token",
+                "refresh_token",
+                "password",
+                "api_key",
+                "apikey",
+                "secret",
+                "cookie",
+                "set_cookie",
+            }
+            return {
+                self.redact(key): "[REDACTED]"
+                if isinstance(key, str) and key.lower().replace("-", "_") in sensitive
+                else self.redact(item)
+                for key, item in value.items()
+            }
+        return value
 
     def request(
         self, path: str, data: Any = None, key: Optional[str] = None, method: Optional[str] = None
@@ -70,9 +144,9 @@ class JsonClient:
         if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
             raise ValueError("Request path must be relative to the configured target")
         verb = method or ("GET" if data is None else "POST")
-        if verb not in ("GET", "POST"):
-            raise ValueError("Only GET and POST are supported")
-        headers = {"Content-Type": "application/json"}
+        if verb not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
+            raise ValueError("Unsupported HTTP method")
+        headers = {"Content-Type": "application/json", **self.auth_headers}
         if key:
             headers["Idempotency-Key"] = key
         request = Request(
@@ -100,12 +174,15 @@ class JsonClient:
             if len(raw) > 1048576:
                 raise TransportError("response_too_large")
             try:
-                body = json.loads(raw)
+                body = json.loads(raw, parse_constant=reject_constant)
             except (ValueError, UnicodeError):
                 if self.last_exchange["status"] >= 300:
                     body = {"error": "Non-JSON error response"}
                 else:
-                    raise TransportError("invalid_json")
+                    if self.last_exchange["status"] == 204 and not raw:
+                        body = None
+                    else:
+                        raise TransportError("invalid_json")
             if self.last_exchange["status"] >= 300:
                 raise APIError(self.last_exchange["status"], body)
             return body

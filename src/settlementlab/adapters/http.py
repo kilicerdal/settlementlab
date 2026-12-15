@@ -115,6 +115,15 @@ def handler(ledger, triage=None, operations=None):
                 from ..application.reconciliation import Reconciliation
 
                 return self.reply(200, Reconciliation(ledger).snapshot())
+            if len(parts) == 3 and parts[:2] == ["api", "positions"]:
+                from ..application.positions import PositionObserver
+
+                return self.reply(
+                    200,
+                    PositionObserver(ledger).review(
+                        parts[2], sessions.resolve(self.headers.get("Cookie"))
+                    ),
+                )
             if self.path == "/api/operations":
                 return self.reply(200, operations.snapshot())
             if self.path == "/api/session":
@@ -210,6 +219,29 @@ def handler(ledger, triage=None, operations=None):
                             self.headers.get("Idempotency-Key"),
                             principal,
                             data.get("max_attempts", 3),
+                        ),
+                    )
+                position_parts = self.path.strip("/").split("/")
+                if (
+                    len(position_parts) == 4
+                    and position_parts[:2] == ["api", "positions"]
+                    and position_parts[3] == "redrive"
+                ):
+                    from ..application.positions import PositionObserver
+
+                    if set(data) != {"attempts", "payload_sha256", "reason"}:
+                        raise DomainError(
+                            "Redrive requires attempts, payload_sha256 and review reason"
+                        )
+                    return self.reply(
+                        200,
+                        PositionObserver(ledger).redrive(
+                            position_parts[2],
+                            data["attempts"],
+                            data["payload_sha256"],
+                            self.headers.get("Idempotency-Key"),
+                            data["reason"],
+                            principal,
                         ),
                     )
                 operation_parts = self.path.strip("/").split("/")

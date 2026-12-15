@@ -93,7 +93,7 @@ print(json.dumps(dict(status="passed",python=platform.python_version(),sqlite=sq
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", required=True, type=Path)
-    parser.add_argument("--expected-version", default="4.5.0.dev0")
+    parser.add_argument("--expected-version", default="4.5.0")
     parser.add_argument("--python", default=sys.executable)
     parser.add_argument("--output", default="artifacts/workbench-package", type=Path)
     args = parser.parse_args(argv)

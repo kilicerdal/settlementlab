@@ -17,6 +17,28 @@ from settlementlab.bootstrap import create_application
 from settlementlab.configuration import Settings
 
 
+def recover_pending(ops, drain, timeout=105, clock=time.monotonic, pause=time.sleep):
+    """Drain retryable work, including abandoned leases that have not expired yet.
+
+    The workload uses three attempts and 30-second leases. Its bounded recovery
+    budget covers those leases plus the existing 15-second retry allowance.
+    """
+    deadline = clock() + timeout
+    while True:
+        totals = ops.snapshot()["totals"]
+        active = {
+            state: totals[state]
+            for state in ("READY", "RUNNING", "RETRY_WAIT")
+            if totals.get(state)
+        }
+        if not active:
+            return
+        if clock() >= deadline:
+            raise AssertionError("Workload recovery budget exhausted: " + json.dumps(active))
+        pause(0.05)
+        drain("recovery")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trades", type=int, default=300)
@@ -83,14 +105,12 @@ def main(argv=None):
         started = time.perf_counter()
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
             list(pool.map(drain, range(args.workers)))
-        # Retry availability is actual elapsed queue time, separate from fixed business date.
-        deadline = time.monotonic() + 15
-        while ops.snapshot()["totals"].get("RETRY_WAIT", 0) and time.monotonic() < deadline:
-            time.sleep(0.05)
-            drain("recovery")
+        recover_pending(ops, drain)
         elapsed = time.perf_counter() - started
         oracle = audit_slices(database, plans)
-        assert oracle["status"] == "passed", oracle
+        assert oracle["status"] == "passed", dict(
+            oracle=oracle, queue_totals=ops.snapshot()["totals"]
+        )
         with sqlite3.connect(database) as db:
             counts = {
                 table: db.execute("SELECT COUNT(*) FROM " + table).fetchone()[0]

@@ -48,7 +48,7 @@ Five added unit controls replay all four original failing summaries through the 
 
 ## Partial runs and exit codes
 
-`results.json` is replaced atomically after each attempted call. `run_status`, requested/attempted/not-attempted counts and failure rows keep incomplete work visible. Ctrl+C during inference records an interrupted attempt and returns 130. Abrupt termination can leave the last checkpoint marked `running`; it must not be counted as a completed experiment. Checkpoints are evidence retention, not automatic resumption.
+`results.json` is replaced atomically after each attempted call and at final publication, including offline-only runs. A failed final write preserves the last completed checkpoint; this replacement does not promise fsync-level durability across power loss. `run_status`, requested/attempted/not-attempted counts and failure rows keep incomplete work visible. Ctrl+C during inference records an interrupted attempt and returns 130. Abrupt termination can leave the last checkpoint marked `running`; it must not be counted as a completed experiment. Checkpoints are evidence retention, not automatic resumption.
 
 Existing evidence is never overwritten: select a fresh directory for another run. A live run exits 1 if any requested slot fails strict structured success, including unavailable or malformed responses. A completed failing evaluation is a valid retained result; do not discard it or present only successful calls. Deterministic CI uses fixture responses and never claims to have run a model.
 

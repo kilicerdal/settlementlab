@@ -27,6 +27,52 @@ class WorkflowControls(unittest.TestCase):
         self.trade = approved_trade(self.service)
         self.ops = DurableOperations(self.service, now=lambda: 1000.0)
 
+    def test_workload_recovery_waits_for_abandoned_running_lease(self):
+        from scripts.v42_workload import recover_pending
+
+        clock = [1000.0]
+        ops = DurableOperations(self.service, now=lambda: clock[0])
+        ops.enqueue_batch([dict(entry(self.trade), quantity=40)], "abandoned-load", CHECKER)
+        ops.claim("lost-worker", lease=1)
+        self.assertEqual(ops.snapshot()["totals"], {"RUNNING": 1})
+
+        def pause(seconds):
+            clock[0] += seconds
+
+        def drain(worker):
+            while ops.process_one(worker) is not None:
+                pass
+
+        recover_pending(ops, drain, timeout=2, clock=lambda: clock[0], pause=pause)
+        self.assertEqual(ops.snapshot()["totals"], {"SUCCEEDED": 1})
+        self.assertEqual(ops.snapshot()["receipts"], 1)
+        with sqlite3.connect(self.database) as db:
+            self.assertEqual(
+                db.execute("SELECT SUM(quantity) FROM settlement_slices").fetchone()[0], 40
+            )
+
+    def test_workload_recovery_fails_closed_when_lease_exceeds_budget(self):
+        from scripts.v42_workload import recover_pending
+
+        clock = [1000.0]
+        ops = DurableOperations(self.service, now=lambda: clock[0])
+        ops.enqueue_batch([dict(entry(self.trade), quantity=40)], "late-load", CHECKER)
+        ops.claim("lost-worker", lease=30)
+
+        def pause(seconds):
+            clock[0] += seconds
+
+        with self.assertRaisesRegex(AssertionError, "Workload recovery budget exhausted"):
+            recover_pending(
+                ops,
+                lambda worker: ops.process_one(worker),
+                timeout=1,
+                clock=lambda: clock[0],
+                pause=pause,
+            )
+        self.assertEqual(ops.snapshot()["totals"], {"RUNNING": 1})
+        self.assertEqual(ops.snapshot()["receipts"], 0)
+
     def command(self, action, key, **data):
         return self.service.command(
             self.trade["id"],

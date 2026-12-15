@@ -1,13 +1,13 @@
 # Changelog
 
-## Unreleased — 4.5.0.dev0
+## 4.5.0 — reusable contracts and reviewed recovery (2026-12-15)
 
 - Extend reusable HTTP contracts with PUT/PATCH/DELETE, environment-based bearer/API-key authentication, redacted response diagnostics, declarative checks and bounded read-only polling.
 - Verify an independent authenticated asynchronous workflow through the standalone wheel.
 - Add checker-reviewed, idempotent blocked-position redrive with preserved attempt/error history, stale-review fencing, bounded retry budgets and correlated portable audit evidence.
 - Introduce additive schema 9 and a genuine V4.4.2 upgrade/recovery/downgrade-refusal/backup rehearsal.
 - Avoid duplicate feature push/PR jobs, cancel superseded PR runs and retain all correctness gates; record full videos only for tags or explicit manual requests.
-- Website and published release assets unchanged.
+- Preserve prior AI evaluation evidence when a temporary checkpoint write fails; publish matching workbench/engine wheels and schema-9 upgrade guidance. Website unchanged.
 
 ## 4.4.2 — grounded investigator presentation and evaluation (2026-11-22)
 

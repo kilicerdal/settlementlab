@@ -1,6 +1,6 @@
-# Main-source framework and recovery upgrades
+# V4.5 framework and recovery upgrades
 
-These changes are staged as **4.5.0.dev0**, not a newly published release. Stable V4.4.2 wheels and historical evidence remain unchanged. Install/build from current source to exercise these features.
+These features ship in **V4.5.0**, in both the financial workbench and independent assurance engine as applicable. [Release, installation and schema-9 upgrade instructions](V4_5.md). Earlier wheels and historical evidence remain unchanged.
 
 ## Reusable API contracts
 

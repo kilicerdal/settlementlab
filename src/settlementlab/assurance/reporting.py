@@ -73,7 +73,15 @@ def write_reports(report: dict[str, Any], directory: Union[str, Path]) -> Path:
         for step in case.get("steps", []):
             request = {
                 key: step["request"][key]
-                for key in ("method", "path", "status", "duration")
+                for key in (
+                    "method",
+                    "path",
+                    "status",
+                    "duration",
+                    "poll_attempts",
+                    "poll_elapsed",
+                    "poll_history",
+                )
                 if key in step.get("request", {})
             }
             values = dict(control=step.get("control", case.get("control", "Not supplied")))

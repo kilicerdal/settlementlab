@@ -23,7 +23,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="artifacts/v42/compatibility")
     parser.add_argument(
-        "--source-release", choices=("v4.1.0", "v4.2.0", "v4.3.0"), default="v4.1.0"
+        "--source-release", choices=("v4.1.0", "v4.2.0", "v4.3.0", "v4.4.2"), default="v4.1.0"
     )
     args = parser.parse_args(argv)
     output = Path(args.output)
@@ -54,6 +54,14 @@ app.service.command(settled['id'],'settle',dict(version=settled['version']),prin
 if SCHEMA_VERSION>=6:
     from settlementlab.application.reconciliation import Reconciliation
     Reconciliation(app.service).import_statement([],'before-upgrade',CHECKER)
+if SCHEMA_VERSION>=8:
+    def fail(phase):
+        if phase == 'before-projection-commit':
+            raise RuntimeError('Synthetic pre-upgrade observer failure')
+    for _ in range(8):
+        result=app.positions.deliver_one('old-position-worker',fault=fail)
+    assert result['status']=='BLOCKED'
+
 """
         subprocess.run([sys.executable, "-c", setup, str(database)], cwd=root, env=env, check=True)
         from contextlib import closing
@@ -65,6 +73,11 @@ if SCHEMA_VERSION>=6:
                     "SELECT * FROM balances ORDER BY participant_id,asset"
                 ).fetchall(),
                 journal=db.execute("SELECT * FROM journal_lines ORDER BY batch_id,line").fetchall(),
+                position_events=db.execute(
+                    "SELECT event_id,payload,status,attempts FROM position_outbox ORDER BY seq"
+                ).fetchall()
+                if args.source_release == "v4.4.2"
+                else [],
             )
         backup = root / "pre-upgrade.db"
         online_backup(database, backup)
@@ -82,10 +95,37 @@ if SCHEMA_VERSION>=6:
             ]
             version = repo.db.execute("PRAGMA user_version").fetchone()[0]
         assert (
-            before["version"] == ({"v4.1.0": 5, "v4.2.0": 6, "v4.3.0": 7}[args.source_release])
+            before["version"]
+            == ({"v4.1.0": 5, "v4.2.0": 6, "v4.3.0": 7, "v4.4.2": 8}[args.source_release])
             and version == SCHEMA_VERSION
         )
         assert before["balances"] == after_balances and before["journal"] == after_journal
+        recovery_preserved = None
+        if args.source_release == "v4.4.2":
+            from settlementlab.assurance.durable_data import CHECKER
+
+            with app.service.store.read_transaction() as repo:
+                after_events = [
+                    tuple(row)
+                    for row in repo.db.execute(
+                        "SELECT event_id,payload,status,attempts FROM position_outbox ORDER BY seq"
+                    )
+                ]
+            assert before["position_events"] == after_events
+            event_id = after_events[0][0]
+            review = app.positions.review(event_id, CHECKER)
+            assert review["eligible"] and review["event"]["attempts"] == 8
+            app.positions.redrive(
+                event_id,
+                8,
+                review["payload_sha256"],
+                "upgrade-reviewed-redrive",
+                "Reviewed pre-upgrade observer failure",
+                CHECKER,
+            )
+            assert app.positions.deliver_one("upgraded-observer")["event_id"] == event_id
+            assert app.positions.review(event_id, CHECKER)["event"]["status"] == "DELIVERED"
+            recovery_preserved = True
         # Expired legacy lease is reclaimed and settled once under the upgraded application.
         import time
 
@@ -115,6 +155,7 @@ if SCHEMA_VERSION>=6:
             schema_before=before["version"],
             schema_after=version,
             financial_rows_unchanged=True,
+            blocked_event_preserved_and_recovered=recovery_preserved,
             legacy_claim_recovered_once=True,
             downgrade_refused=True,
             pre_upgrade_backup_opens_in_old_release=True,

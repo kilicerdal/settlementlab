@@ -6,7 +6,7 @@ Inspect authoritative and observed amounts, pending events, source versions and 
 
 A crash after projection commit but before acknowledgment leaves an inbox receipt. Redelivery deduplicates it and acknowledges the publisher without applying financial effects again. An expired worker must not acknowledge with its former lease token. Old delivered events remain retained and cannot regress newer observed totals.
 
-A blocked event indicates exhausted delivery attempts or an invalid envelope. Preserve the incident bundle and inspect the event and source journal. Do not edit payloads, fabricate delivery receipts or delete inbox rows to make the UI green. This candidate has no automatic administrative unblock command. Repairing a corrupted event stream requires an explicit future repair workflow.
+A blocked event indicates exhausted delivery attempts or an invalid envelope. Preserve the incident bundle and inspect the event and source journal. Do not edit payloads, fabricate delivery receipts or delete inbox rows to make the UI green. Current source provides a checker-reviewed redrive for eligible blocked events; see the [reviewed recovery procedure](../FRAMEWORK_UPGRADES.md#reviewed-recovery-for-blocked-position-events). Invalid envelopes and incorrect source relationships remain blocked. Recovery never edits payloads; repairing corrupted source data remains outside this procedure.
 
 ## Investigation bound exceeded
 

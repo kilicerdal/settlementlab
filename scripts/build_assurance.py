@@ -13,7 +13,15 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("catalogs", "http_steps", "reporting", "targets", "transport", "external_runner")
+MODULES = (
+    "catalogs",
+    "http_steps",
+    "http_contracts",
+    "reporting",
+    "targets",
+    "transport",
+    "external_runner",
+)
 
 
 def main(argv=None):
@@ -47,7 +55,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "settlementlab-assurance"
-version = "4.4.2"
+version = "4.5.0.dev0"
 description = "Independent declarative HTTP assurance engine"
 requires-python = ">=3.9"
 dependencies = []

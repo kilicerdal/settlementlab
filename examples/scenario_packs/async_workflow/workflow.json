@@ -1,0 +1,16 @@
+{
+  "id": "W01",
+  "title": "Create, queue, observe and delete a synthetic workflow",
+  "target": "owned-api",
+  "steps": [
+    {"action": "http", "method": "PUT", "path": "/jobs/${run_id}", "data": {"title": "Synthetic export"}, "status": 201,
+     "check": [{"path": "body.state", "op": "eq", "value": "DRAFT"}, {"path": "body.labels", "op": "contains", "value": "synthetic"}, {"path": "body.labels", "op": "length", "value": 2}]},
+    {"action": "http", "method": "PATCH", "path": "/jobs/${run_id}", "data": {"state": "QUEUED"}, "status": 202},
+    {"action": "http", "path": "/jobs/${run_id}", "status": 200, "save": "completed",
+     "assert": {"body.state": "READY"},
+     "check": [{"path": "body.polls", "op": "gte", "value": 3}, {"path": "body.id", "op": "type", "value": "string"}, {"path": "body.error", "op": "exists", "value": false}],
+     "poll": {"max_attempts": 5, "interval": 0.01, "deadline": 3, "pending_statuses": [202]}},
+    {"action": "http", "method": "DELETE", "path": "/jobs/${completed.id}", "status": 204, "assert": {"body": null}},
+    {"action": "http", "path": "/jobs/${completed.id}", "status": 404, "assert": {"body.error": "Job not found"}}
+  ]
+}

@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 from typing import Any, Optional, Union
 
+from .http_contracts import validate_features
+
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,79}\Z")
 
 
@@ -63,10 +65,13 @@ def validate_external(spec: Any, target: str, source: str) -> dict[str, Any]:
             "save",
             "assert",
             "control",
+            "check",
+            "poll",
         }:
             raise ValueError(source + ": unknown HTTP step fields")
-        if step.get("action") != "http" or step.get("method", "GET") not in ("GET", "POST"):
-            raise ValueError(source + ": only declarative HTTP GET/POST steps are supported")
+        if step.get("action") != "http":
+            raise ValueError(source + ": only declarative HTTP steps are supported")
+        validate_features(step)
         path = step.get("path")
         if not isinstance(path, str) or not path.startswith("/") or path.startswith("//"):
             raise ValueError(source + ": invalid relative request path")

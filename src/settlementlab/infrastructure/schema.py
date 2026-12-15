@@ -7,7 +7,7 @@ from .lifecycle_schema import initialize_lifecycle
 from .operations_schema import initialize_operations
 from .position_schema import initialize_positions
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 def migrate(db):
@@ -55,4 +55,4 @@ def migrate(db):
     initialize_lifecycle(db)
     initialize_investigation(db)
     initialize_positions(db)
-    db.execute("PRAGMA user_version=8")
+    db.execute("PRAGMA user_version=9")

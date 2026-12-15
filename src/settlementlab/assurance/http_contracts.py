@@ -52,7 +52,8 @@ def validate_features(step: dict[str, Any]) -> None:
     for key, lower, upper in (("interval", 0.01, 5), ("deadline", 0.05, 60)):
         value = poll.get(key)
         if (
-            type(value) not in (float, int)
+            isinstance(value, bool)
+            or not isinstance(value, (float, int))
             or not lower <= value <= upper
             or (type(value) is float and not math.isfinite(value))
         ):

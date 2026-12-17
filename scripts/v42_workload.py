@@ -5,8 +5,10 @@ import concurrent.futures
 import json
 import platform
 import sqlite3
+import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -15,6 +17,50 @@ from settlementlab.assurance.durable_data import CHECKER, approved_trade, entry
 from settlementlab.assurance.slice_oracle import audit_slices
 from settlementlab.bootstrap import create_application
 from settlementlab.configuration import Settings
+from settlementlab.infrastructure.backup import backup
+from settlementlab.infrastructure.sqlite_snapshot import readonly_connection
+
+
+def retain_failure(database, output, error):
+    """Keep a verified synthetic snapshot before temporary workload cleanup."""
+    directory = Path(tempfile.mkdtemp(prefix="failure-", dir=output))
+    report = dict(
+        status="failed",
+        generated_at=datetime.now(timezone.utc).isoformat(),
+        error=dict(type=type(error).__name__, message=str(error)[:4000]),
+        scope="Synthetic workload failure snapshot; not a successful workload measurement",
+    )
+    try:
+        report["backup"] = backup(database, directory / "workload.db")
+        with readonly_connection(directory / "workload.db") as db:
+            report["queue_totals"] = dict(
+                db.execute("SELECT status,COUNT(*) FROM ops_jobs GROUP BY status").fetchall()
+            )
+    except Exception as capture_error:
+        report["capture_error"] = dict(
+            type=type(capture_error).__name__, message=str(capture_error)[:4000]
+        )
+    with (directory / "failure.json").open("x") as stream:
+        stream.write(json.dumps(report, indent=2) + "\n")
+    return directory
+
+
+@contextmanager
+def workload_database(output):
+    with tempfile.TemporaryDirectory(prefix="settlementlab-load-") as directory:
+        database = Path(directory) / "workload.db"
+        try:
+            yield database
+        except Exception as error:
+            try:
+                retained = retain_failure(database, output, error)
+                print("Workload failure evidence: " + str(retained), file=sys.stderr)
+            except Exception as capture_error:
+                print(
+                    "Could not retain workload failure evidence: " + str(capture_error),
+                    file=sys.stderr,
+                )
+            raise
 
 
 def recover_pending(ops, drain, timeout=105, clock=time.monotonic, pause=time.sleep):
@@ -49,8 +95,7 @@ def main(argv=None):
         parser.error("Use 1–2000 trades and 1–8 workers")
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="settlementlab-load-") as directory:
-        database = Path(directory) / "workload.db"
+    with workload_database(output) as database:
         app = create_application(
             Settings(database=str(database), model="", business_date="2026-11-09")
         )

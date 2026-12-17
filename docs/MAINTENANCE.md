@@ -47,6 +47,12 @@ Dependabot checks application/tool dependencies weekly and GitHub Actions monthl
 
 A green CI badge describes that workflow's current result, not a security, accessibility or production-readiness certification. Framework and license badges identify tools/terms, not test results. Do not publish a static passing test-count badge without a dated run.
 
+### Failed workload evidence
+
+Current-source `python -m scripts.v42_workload` retains failed campaigns under a fresh `failure-*` directory inside its output directory (default `artifacts/v42/workload`). `failure.json` records the original exception and, when snapshot capture succeeds, queue totals and the verified `workload.db` backup/hash. The snapshot survives temporary-database cleanup and includes committed queue, receipt and journal state; uncommitted transactions are not captured. Existing failure directories are not replaced. The lifecycle CI artifact already includes this output tree.
+
+The command still fails with its original exception. Backup/capture errors are recorded when possible and do not turn the campaign into a pass or mask the original error. If the output directory cannot be written, stderr reports the capture failure; no retained snapshot is promised. Inspect the JSON and verify the backup hash before diagnosing state. Only use the synthetic workload database; this feature does not collect other databases or recreate the missing database from the historical V4.5.0 main-run failure.
+
 ### Python metadata boundary check
 
 Official PyPI release metadata also excludes Python 3.9 for mypy 1.20.2 and coverage 7.15.4. Dependabot therefore excludes mypy >=1.20 and coverage >=7.11. The latest releases whose metadata permits Python 3.9 at this review are mypy 1.19.1 and coverage 7.10.7; this is a metadata observation, not a claim those candidates passed this project’s tests. The installed, validated pins remain mypy 1.15.0 and coverage 7.8.2 until a candidate passes the complete matrix.

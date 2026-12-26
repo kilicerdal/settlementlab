@@ -1,20 +1,20 @@
 # SettlementLab
 
-[![Settlement assurance](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml/badge.svg)](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml) [![Release V4.5.0](https://img.shields.io/badge/release-v4.5.0-287d68)](https://github.com/kilicerdal/settlementlab/releases/tag/v4.5.0) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python) [![MIT license](https://img.shields.io/github/license/kilicerdal/settlementlab)](LICENSE)
+[![Settlement assurance](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml/badge.svg)](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml) [![Release V4.6.0](https://img.shields.io/badge/release-v4.6.0-287d68)](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python) [![MIT license](https://img.shields.io/github/license/kilicerdal/settlementlab)](LICENSE)
 
 **Financial workflows. Reusable assurance. Inspectable evidence.**
 
 SettlementLab is a Python financial systems assurance framework with a post-trade operations workbench and independent reference APIs for collateral reservations and synthetic asynchronous workflows. Follow a synthetic obligation through matching, independent approval, partial settlement, recovery and reconciliation. Then install the assurance engine separately and use it to detect a deliberately broken reservation replay.
 
-**V4.5.0 is the current release.** Standard-library runtime, no required API key or paid service, and optional local AI. Built by Erdal Kilic.
+**V4.6.0 is the current release.** Standard-library runtime, no required API key or paid service, and optional local AI. Built by Erdal Kilic.
 
-[Download V4.5.0](https://github.com/kilicerdal/settlementlab/releases/tag/v4.5.0) · [V4.5 release and upgrade guide](docs/V4_5.md) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [V4.4 consistency and verification guide](docs/V4_4.md) · [Architecture](docs/ARCHITECTURE.md)
+[Download V4.6.0](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) · [V4.6 release and qualification guide](docs/V4_6.md) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [V4.4 consistency and verification guide](docs/V4_4.md) · [Architecture](docs/ARCHITECTURE.md)
 
-## V4.6 development: deeper assurance
+## What’s new in V4.6.0
 
-The `codex/v46-assurance-campaigns` branch stages **4.6.0.dev0**: independently modeled action sequences with retained replay/reduction, combined worker/observer crash tests, and expanded targeted mutation checks. V4.5.0 remains the published release. [Scope, commands and evidence](docs/V4_6.md).
+V4.6.0 adds independently modeled action sequences with retained replay/reduction, combined worker/observer crash tests, and 18 targeted mutation checks. The campaigns run from the source checkout; both runtime wheels receive the matching stable version. [Scope, commands and evidence](docs/V4_6.md).
 
-## What’s new in V4.5.0
+## Included from V4.5
 
 V4.5.0 adds authenticated PUT/PATCH/DELETE contracts, richer assertions and bounded GET polling, with an independent asynchronous workflow example. Blocked financial-position events now have checker-reviewed recovery and retained audit evidence. CI retains its correctness gates while avoiding duplicate PR runs and moving full video recording to release/manual runs. [Upgrade guide and runnable examples](docs/FRAMEWORK_UPGRADES.md).
 
@@ -87,11 +87,11 @@ Open the [trade workbench](http://127.0.0.1:8085), [V4.2 lifecycle controls](htt
 
 Start with **Run showcase scenario** in the trade workbench. Correct the manager terms, request approval as the maker, switch to the checker and approve. Fund shared shortfalls, then inspect partial execution, remaining obligations and imported statement evidence in the lifecycle screen. [Current demonstration](docs/SHOWCASE_V44.md) · [V4.2 command reference](docs/V4_2.md).
 
-For installation without a checkout, download either wheel from the [V4.5.0 release](https://github.com/kilicerdal/settlementlab/releases/tag/v4.5.0). The release includes CI evidence, provenance and SHA-256 checksums. The financial workbench wheel is `settlementlab-4.5.0-py3-none-any.whl`; the independent engine is `settlementlab_assurance-4.5.0-py3-none-any.whl`.
+For installation without a checkout, download either wheel from the [V4.6.0 release](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0). The release includes CI evidence, provenance and SHA-256 checksums. The financial workbench wheel is `settlementlab-4.6.0-py3-none-any.whl`; the independent engine is `settlementlab_assurance-4.6.0-py3-none-any.whl`.
 
 ## Review the evidence
 
-V4.5.0 validation covers **250 unit/API/integration tests and four assurance scenarios**, Python 3.9/3.13 controls, and the complete ten-job CI matrix. Installed-wheel checks exercise reviewed recovery, canonical AI presentation, and the independent authenticated async workflow. The release evidence identifies exact source commits, check results and artifact hashes. [Release evidence and checksums](https://github.com/kilicerdal/settlementlab/releases/tag/v4.5.0).
+V4.6.0 validation covers **262 unit/API/integration tests and four assurance scenarios**, Python 3.9/3.13 controls, and the complete ten-job CI matrix. Installed-wheel checks exercise reviewed recovery, canonical AI presentation, and the independent authenticated async workflow. The release evidence identifies exact source commits, check results and artifact hashes. [Release evidence and checksums](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0).
 
 Supporting evidence across the documented releases includes:
 

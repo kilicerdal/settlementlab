@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 4.6.0.dev0
+## 4.6.0 — stateful assurance and combined recovery (2026-12-26)
 
 - Add bounded seeded action sequences checked after every transition against an independent quantity/price/net-movement model, with retained original databases/traces, replay, and budgeted failure-signature-preserving reduction.
 - Exercise overlapping abandoned settlement/position claims with real subprocess exits before/after projection commit, then compensation-first observation and late-event recovery.

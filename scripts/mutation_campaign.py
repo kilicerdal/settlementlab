@@ -78,6 +78,74 @@ MUTANTS = [
     ),
 ]
 
+MUTANTS.extend(
+    [
+        (
+            "redrive-stale-hash",
+            "infrastructure/position_repository.py",
+            'event["attempts"] != expected_attempts or review["payload_sha256"] != payload_sha256',
+            'event["attempts"] != expected_attempts and review["payload_sha256"] != payload_sha256',
+            "tests.integration.test_position_redrive.PositionRedriveControls.test_roles_stale_review_and_conflicting_key_fail_without_mutation",
+        ),
+        (
+            "redrive-retry-budget",
+            "infrastructure/position_repository.py",
+            'limit = min(64, event["attempts"] + 8)',
+            "limit = 64",
+            "tests.integration.test_position_redrive.PositionRedriveControls.test_redrive_retains_failure_and_attempts_without_duplicate_financial_posting",
+        ),
+        (
+            "redrive-eligibility",
+            "infrastructure/position_repository.py",
+            'if not review["eligible"]:',
+            "if False:",
+            "tests.integration.test_position_redrive.PositionRedriveControls.test_active_claim_is_not_redriven_and_old_capability_stays_fenced",
+        ),
+        (
+            "redrive-replay-conflict",
+            "infrastructure/position_repository.py",
+            'if replay["fingerprint"] != digest:',
+            "if False:",
+            "tests.integration.test_position_redrive.PositionRedriveControls.test_roles_stale_review_and_conflicting_key_fail_without_mutation",
+        ),
+        (
+            "poll-attempt-cap",
+            "assurance/http_steps.py",
+            'attempts = poll["max_attempts"] if poll else 1',
+            'attempts = poll["max_attempts"] + 1 if poll else 1',
+            "tests.api.test_http_engine_features.EngineFeatures.test_polling_failure_never_saves_partial_alias_or_retries_unexpected_status",
+        ),
+        (
+            "poll-deadline-sleep",
+            "assurance/http_steps.py",
+            'sleep(min(poll["interval"], remaining))',
+            'sleep(poll["interval"])',
+            "tests.api.test_http_engine_features.EngineFeatures.test_poll_deadline_and_transport_failure_do_not_hide_extra_requests",
+        ),
+        (
+            "write-poll-prohibition",
+            "assurance/http_contracts.py",
+            'if step.get("method", "GET") != "GET" or step.get("data") is not None:',
+            "if False:",
+            "tests.api.test_http_engine_features.EngineFeatures.test_invalid_pack_is_rejected_before_any_request_including_write_poll",
+        ),
+        (
+            "credential-redaction",
+            "assurance/transport.py",
+            'value = value.replace(secret, "[REDACTED]")',
+            "value = value.replace(secret, secret)",
+            "tests.api.test_http_engine_features.EngineFeatures.test_auth_env_cli_redacts_reflected_secrets_in_all_reports",
+        ),
+        (
+            "position-version-order",
+            "infrastructure/position_repository.py",
+            "WHERE excluded.source_version>position_projection.source_version",
+            "WHERE excluded.source_version<position_projection.source_version",
+            "tests.integration.test_v44_consistency.ConsistencyControls.test_out_of_order_and_duplicate_events_cannot_regress_position",
+        ),
+    ]
+)
+
 
 def execute(source, test):
     env = dict(os.environ, PYTHONPATH=str(source), PYTHONDONTWRITEBYTECODE="1")
@@ -96,11 +164,12 @@ def main(argv=None):
     parser.add_argument("--output", default="artifacts/v42/mutations")
     args = parser.parse_args(argv)
     output = Path(args.output)
-    output.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=False)
     results = []
     for name, relative, old, new, test in MUTANTS:
         test_id = test if test.startswith("tests.") else TEST + test
         baseline = execute(ROOT / "src", test_id)
+        (output / (name + "-baseline.log")).write_text(baseline.stdout + baseline.stderr)
         if baseline.returncode:
             raise RuntimeError(
                 "Baseline must pass before mutation: " + test + "\n" + baseline.stderr
@@ -132,6 +201,8 @@ def main(argv=None):
                     status=status,
                     source=relative,
                     original_sha256=hashlib.sha256(original.encode()).hexdigest(),
+                    mutated_sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
+                    returncode=result.returncode,
                     test=test_id,
                 )
             )
@@ -142,7 +213,7 @@ def main(argv=None):
         killed=sum(r["status"] == "killed" for r in results),
         valid=len(valid),
         score=sum(r["status"] == "killed" for r in valid) / len(valid) if valid else None,
-        scope="Targeted V4.2/V4.3 financial workflow mutants; not exhaustive mutation coverage",
+        scope="Targeted financial workflow, position recovery, polling and credential-redaction mutants; not exhaustive mutation coverage. Import/setup errors are invalid, never kills.",
     )
     (output / "results.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))

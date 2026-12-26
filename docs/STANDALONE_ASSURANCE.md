@@ -8,7 +8,7 @@ python -m scripts.build_assurance
 python -m scripts.verify_assurance_package
 ```
 
-V4.5.0 is available from the [GitHub release](https://github.com/kilicerdal/settlementlab/releases/tag/v4.5.0). The resulting `settlementlab_assurance-4.5.0-py3-none-any.whl` contains only catalog validation, HTTP transport, declarative steps, target profiles, portable reporting and the external runner. There are no runtime dependencies or imports of the financial application. A separate namespace allows both wheels to coexist. Build-time copying avoids committing divergent copies of the generic engine.
+V4.6.0 is available from the [GitHub release](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) as `settlementlab_assurance-4.6.0-py3-none-any.whl`. The stateful financial campaigns are source-checkout tools; they are not part of this domain-free engine wheel. The engine contains only catalog validation, HTTP transport, declarative steps, target profiles, portable reporting and the external runner. There are no runtime dependencies or imports of the financial application. A separate namespace allows both wheels to coexist. Build-time copying avoids committing divergent copies of the generic engine.
 
 Install just this wheel in your own service's virtual environment, then run:
 

@@ -1,6 +1,6 @@
 # Bring your own HTTP scenario pack
 
-This describes current 4.5.0.dev0 source. Published V4.4.2 wheels retain the earlier GET/POST contract. See [upgrade examples and bounds](FRAMEWORK_UPGRADES.md#reusable-api-contracts).
+This describes the V4.6.0 engine contract, introduced in V4.5.0. Older V4.4.2 wheels retain the earlier GET/POST contract. See [upgrade examples and bounds](FRAMEWORK_UPGRADES.md#reusable-api-contracts).
 
 The installed runner can test a running API without changing framework source. These are explicit GET/POST/PUT/PATCH/DELETE requests to the target you select; use a synthetic non-production service. The runner does not clear an external service's data and does not automatically retry mutations.
 

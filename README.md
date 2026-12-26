@@ -10,6 +10,10 @@ SettlementLab is a Python financial systems assurance framework with a post-trad
 
 [Download V4.5.0](https://github.com/kilicerdal/settlementlab/releases/tag/v4.5.0) · [V4.5 release and upgrade guide](docs/V4_5.md) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [V4.4 consistency and verification guide](docs/V4_4.md) · [Architecture](docs/ARCHITECTURE.md)
 
+## V4.6 development: deeper assurance
+
+The `codex/v46-assurance-campaigns` branch stages **4.6.0.dev0**: independently modeled action sequences with retained replay/reduction, combined worker/observer crash tests, and expanded targeted mutation checks. V4.5.0 remains the published release. [Scope, commands and evidence](docs/V4_6.md).
+
 ## What’s new in V4.5.0
 
 V4.5.0 adds authenticated PUT/PATCH/DELETE contracts, richer assertions and bounded GET polling, with an independent asynchronous workflow example. Blocked financial-position events now have checker-reviewed recovery and retained audit evidence. CI retains its correctness gates while avoiding duplicate PR runs and moving full video recording to release/manual runs. [Upgrade guide and runnable examples](docs/FRAMEWORK_UPGRADES.md).

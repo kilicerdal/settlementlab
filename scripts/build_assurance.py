@@ -55,7 +55,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "settlementlab-assurance"
-version = "4.5.0"
+version = "4.6.0.dev0"
 description = "Independent declarative HTTP assurance engine"
 requires-python = ">=3.9"
 dependencies = []

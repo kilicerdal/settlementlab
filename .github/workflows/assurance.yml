@@ -188,10 +188,12 @@ jobs:
           python-version: '3.13'
       - run: pip install . 'setuptools>=68' wheel
       - run: python -m scripts.mutation_campaign
+      - run: python -m scripts.v46_stateful
+      - run: python -m unittest tests.integration.test_v46_combined_failures -v > artifacts/v46/combined-failures.log 2>&1
       - run: python -m scripts.v42_compatibility
       - run: python -m scripts.v42_workload --trades 1000
       - run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
-      - run: python -m scripts.verify_workbench_package --wheel dist/settlementlab-4.5.0-py3-none-any.whl
+      - run: python -m scripts.verify_workbench_package --wheel dist/settlementlab-4.6.0.dev0-py3-none-any.whl
       - run: python -m scripts.build_assurance
       - run: python -m scripts.verify_assurance_package
       - uses: actions/upload-artifact@v7
@@ -200,6 +202,7 @@ jobs:
           name: v42-lifecycle-and-framework-evidence
           path: |
             artifacts/v42/
+            artifacts/v46/
             artifacts/workbench-package/
             dist/settlementlab-*.whl
             dist/settlementlab_assurance-*.whl

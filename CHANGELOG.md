@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 4.6.0.dev0
+
+- Add bounded seeded action sequences checked after every transition against an independent quantity/price/net-movement model, with retained original databases/traces, replay, and budgeted failure-signature-preserving reduction.
+- Exercise overlapping abandoned settlement/position claims with real subprocess exits before/after projection commit, then compensation-first observation and late-event recovery.
+- Expand targeted mutation checks from nine to eighteen controls; retain baseline logs and mutated source hashes, and reject import/setup errors as invalid.
+- Include new campaign evidence in the existing CI lifecycle artifact. Published V4.5.0 assets, database schema and website remain unchanged.
+
 ## 4.5.0 — reusable contracts and reviewed recovery (2026-12-15)
 
 - Extend reusable HTTP contracts with PUT/PATCH/DELETE, environment-based bearer/API-key authentication, redacted response diagnostics, declarative checks and bounded read-only polling.

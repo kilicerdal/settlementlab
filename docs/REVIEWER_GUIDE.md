@@ -1,6 +1,6 @@
 # Reviewer journey
 
-For V4.4, begin with [financial consistency and verification commands](V4_4.md). Outside human review is not requested or claimed; automated release checks are recorded separately.
+For current V4.6.0 scope, commands and qualification, begin with the [V4.6 guide](V4_6.md). The [V4.4 financial consistency guide](V4_4.md) and recorded showcase remain historical evidence. Outside human review is not requested or claimed; automated release checks are recorded separately.
 
 ## What this demonstrates
 A reusable Python assurance engine checks two independent synthetic local applications. Financial scope is USD equity trades with simplified calendar rules and no exchange connection or real money. Demo personas are not production authentication.

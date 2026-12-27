@@ -2,9 +2,15 @@
 
 [![Settlement assurance](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml/badge.svg)](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml) [![Release V4.6.0](https://img.shields.io/badge/release-v4.6.0-287d68)](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python) [![MIT license](https://img.shields.io/github/license/kilicerdal/settlementlab)](LICENSE)
 
-**Financial workflows. Reusable assurance. Inspectable evidence.**
+A Python financial assurance framework with a post-trade workbench and independent reference APIs. Follow matching, approval, settlement, recovery and reconciliation using synthetic workflows.
 
-SettlementLab is a Python financial systems assurance framework with a post-trade operations workbench and independent reference APIs for collateral reservations and synthetic asynchronous workflows. Follow a synthetic obligation through matching, independent approval, partial settlement, recovery and reconciliation. Then install the assurance engine separately and use it to detect a deliberately broken reservation replay.
+**Review in five minutes:** [Reviewer journey](docs/REVIEWER_GUIDE.md) · [Setup and test commands](docs/REVIEWER_GUIDE.md#run-from-a-clean-checkout) · [Evidence and limitations](docs/EVIDENCE.md) · [Current main CI](https://github.com/kilicerdal/settlementlab/actions?query=branch%3Amain)
+
+> Synthetic financial workflows; recorded releases and current CI describe different source revisions.
+
+[![Conceptual overview of settlementlab; not an execution screenshot](docs/assets/social-preview.png)](docs/REVIEWER_GUIDE.md)
+
+**Financial workflows. Reusable assurance. Inspectable evidence.**
 
 **V4.6.0 is the current release.** Standard-library runtime, no required API key or paid service, and optional local AI. Built by Erdal Kilic.
 

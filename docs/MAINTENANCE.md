@@ -2,7 +2,7 @@
 
 ## Supported setup
 
-Python 3.9+; CI exercises Python 3.9 and 3.13. The application uses the standard library. Ruff, mypy and coverage are pinned development tools. Browser checks additionally require Playwright and Chromium; Docker and PostgreSQL are not required.
+Current unreleased main supports Python 3.11+; CI exercises Python 3.11 and 3.13. The application uses the standard library. Ruff, mypy and coverage are pinned development tools. Browser checks additionally require Playwright and Chromium; Docker and PostgreSQL are not required.
 
 From a fresh checkout at the repository root, after installing those prerequisites:
 
@@ -33,6 +33,12 @@ Complete deterministic checks:
 [Architecture](../docs/ARCHITECTURE.md) · [Evidence and reproduction](../docs/SHOWCASE.md). This is a local synthetic simulator, with switchable demo identities. Expected negative-control failures are not passing application behavior. Browser and optional local-model checks are separate from the core suite.
 
 Commands resolve pinned requirements/lockfiles where supplied. A runtime major or supported Python floor is a deliberate compatibility decision, not an automatic dependency update. Container major/patch tags can receive upstream updates unless an exact version is stated; this is not a bit-for-bit image reproducibility claim.
+
+## Current support decision — December 29, 2026
+
+Python 3.9 is no longer the current installation floor. Current source and both generated runtime wheels require Python 3.11+, with Python 3.11/3.13 controls in CI. This is a breaking installation-support change for a future release; no already-published V4.6.0 wheel, tag or qualification record is replaced. Source build artifacts retain the existing development version until the next release decision and are not substitute V4.6.0 release assets.
+
+Ruff is patched to 0.17.8. The previously floor-blocked mypy 2.4.1 and coverage 7.16.2 candidates now pass the local Python 3.13 checks; CI qualifies them on Python 3.11 and 3.13 before merge. Their old Python-3.9-only Dependabot exclusions are removed. The historical decisions below describe their recorded dates and do not define today's floor.
 
 ## Update decisions
 

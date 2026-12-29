@@ -1,6 +1,6 @@
 # SettlementLab
 
-[![Settlement assurance](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml/badge.svg)](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml) [![Release V4.6.0](https://img.shields.io/badge/release-v4.6.0-287d68)](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) ![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python) [![MIT license](https://img.shields.io/github/license/kilicerdal/settlementlab)](LICENSE)
+[![Settlement assurance](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml/badge.svg)](https://github.com/kilicerdal/settlementlab/actions/workflows/assurance.yml) [![Release V4.6.0](https://img.shields.io/badge/release-v4.6.0-287d68)](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python) [![MIT license](https://img.shields.io/github/license/kilicerdal/settlementlab)](LICENSE)
 
 A Python financial assurance framework with a post-trade workbench and independent reference APIs. Follow matching, approval, settlement, recovery and reconciliation using synthetic workflows.
 
@@ -12,7 +12,7 @@ A Python financial assurance framework with a post-trade workbench and independe
 
 **Financial workflows. Reusable assurance. Inspectable evidence.**
 
-**V4.6.0 is the current release.** Standard-library runtime, no required API key or paid service, and optional local AI. Built by Erdal Kilic.
+**V4.6.0 is the current published release.** Current unreleased main supports **Python 3.11+**, verified in the 3.11/3.13 matrix. The immutable V4.6.0 wheels and their historical Python 3.9 qualification remain unchanged. Standard-library runtime, no required API key or paid service, and optional local AI. Built by Erdal Kilic.
 
 [Download V4.6.0](https://github.com/kilicerdal/settlementlab/releases/tag/v4.6.0) · [V4.6 release and qualification guide](docs/V4_6.md) · [Reviewer guide](docs/REVIEWER_GUIDE.md) · [V4.4 consistency and verification guide](docs/V4_4.md) · [Architecture](docs/ARCHITECTURE.md)
 
@@ -50,7 +50,7 @@ flowchart LR
 
 ## Start the V4.4 demonstration
 
-Use **Python 3.9+**. The source quickstart has been rehearsed in empty environments on both Python 3.9.6 and 3.13.18. No package install, API key or model is needed:
+Use **Python 3.11+** for current main. The V4.6.0 source quickstart was historically rehearsed in empty environments on Python 3.9.6 and 3.13.18; current support is verified separately by CI. No package install, API key or model is needed:
 
 ```sh
 git clone https://github.com/kilicerdal/settlementlab.git
@@ -79,7 +79,7 @@ For an empty workbench where you perform the actions yourself, follow [Run the w
 
 ## Run the workbench
 
-Python 3.9+ and Git are required. These commands use a virtual environment on macOS/Linux:
+Python 3.11+ and Git are required for current main. These commands use a virtual environment on macOS/Linux:
 
 ```sh
 git clone https://github.com/kilicerdal/settlementlab.git

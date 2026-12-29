@@ -57,7 +57,7 @@ build-backend = "setuptools.build_meta"
 name = "settlementlab-assurance"
 version = "4.6.0"
 description = "Independent declarative HTTP assurance engine"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = []
 license = {text = "MIT"}
 [project.scripts]

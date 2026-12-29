@@ -13,7 +13,7 @@ A reusable Python assurance engine checks two independent synthetic local applic
 | `scripts/showcase.py` | Runs both targets and verifies exact control/fault outcomes | Commands below |
 
 ## Run from a clean checkout
-Python 3.9+ and Git; no paid key or model required. On Windows use `.venv\Scripts\python.exe`.
+Python 3.11+ and Git for current main; no paid key or model required. On Windows use `.venv\Scripts\python.exe`.
 
 ```sh
 python3 -m venv .venv
